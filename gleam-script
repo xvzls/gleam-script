@@ -1,0 +1,50 @@
+#!/usr/bin/env sh
+
+VERSION="0.1.0"
+USAGE="Usage: gleam-script <file.gleam>
+  
+  -v, --version  Print version
+  -h, --help     Print this
+  
+  <file.gleam>   Your gleam script"
+
+if [ -z "$1" ]; then
+  echo "$USAGE"
+  exit 1
+fi
+
+main() {
+  tmpdir="$(mktemp -d)"
+  
+  mkdir -p "$tmpdir/src"
+  echo '
+  name = "temp"
+  version = "1.0.0"
+  
+  [dependencies]
+  gleam_stdlib = ">= 0.44.0 and < 2.0.0"
+  ' > "$tmpdir/gleam.toml"
+  cp "$1" "$tmpdir/src/temp.gleam"
+  
+  (cd "$tmpdir" && gleam run)
+  exit_code="$?"
+  
+  rm -rf "$tmpdir"
+  
+  exit "$exit_code"
+}
+
+case "$1" in
+  -v | --version)
+    echo "$VERSION"
+    exit
+    ;;
+  -h | --help)
+    echo "$USAGE"
+    exit
+    ;;
+  *)
+    main "$1"
+    ;;
+esac
+
